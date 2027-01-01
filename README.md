@@ -8,9 +8,9 @@
 <p align="center">Finds places where personal data leaves a program, and shows which commit added each one and why.</p>
 
 <p align="center">
-  <a href="docs/leakwhy-video.mp4"><img src="docs/video-preview.gif" alt="Scenes from the leakwhy video: a drop with a face escapes from the code and is followed back through the Git history to the commit where it started" width="640"></a>
+  <a href="https://cdn.jsdelivr.net/gh/cjustindevs/leakwhy@fe3fcea/docs/leakwhy-video.mp4"><img src="docs/video-preview.gif" alt="Scenes from the leakwhy video: a drop with a face escapes from the code and is followed back through the Git history to the commit where it started" width="640"></a>
   <br>
-  <a href="docs/leakwhy-video.mp4"><b>Watch the 1-minute video with sound</b></a>
+  <a href="https://cdn.jsdelivr.net/gh/cjustindevs/leakwhy@fe3fcea/docs/leakwhy-video.mp4"><b>Watch the 1-minute video with sound</b></a>
 </p>
 
 <p align="center"><img src="docs/demo.png" alt="Terminal output of leakwhy scan: a leaked student number, the commit that added it, and the advice to remove it" width="820"></p>
