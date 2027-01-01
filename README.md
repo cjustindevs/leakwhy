@@ -2,15 +2,7 @@
 
 Finds places where personal data leaves a program, and shows which commit added each one and why.
 
-```text
-$ leakwhy scan demo
-MEDIUM  student_no -> console   auth.py:7
-        code    print(
-        when    a7b65c1  2026-04-10
-        why     diagnostic: "Debug login error for transferees, see #212"
-        now     closed by 925fcb9: "Fixes #212: pad old student numbers with zeros"
-        advice  REMOVE. Added for debugging in a7b65c1. Issue #212 was closed by 925fcb9.
-```
+<p align="center"><img src="docs/demo.png" alt="Terminal output of leakwhy scan: a leaked student number, the commit that added it, and the advice to remove it" width="820"></p>
 
 ## Install
 
@@ -58,6 +50,17 @@ print(email)  # leakwhy: allow the user asked to see their own address
 
 An `allow` without a reason is ignored.
 
+## How well it works
+
+| Test | Result |
+|---|---|
+| 60 Python cases, first run | 29 of 39 leaks found, 4 false alarms |
+| 70 cases in the other 7 languages, first run | 39 of 42 leaks found, 1 false alarm |
+| 25 scripted Git histories | Right commit in 25, `git blame` in 19 |
+| Sample of findings in 12 large open-source projects | 36 of 48 were real (75%) |
+
+The cases were written for this project, so treat them as a starting point. The full method, the mistakes and the limits are in the [paper](docs/leakwhy-documentation.pdf).
+
 ## What it can and cannot do
 
 - It reads code and never runs it. Nothing leaves your computer.
@@ -74,3 +77,7 @@ Measured results, including the mistakes, are in `eval/results`.
 pip install -e '.[dev,web]'
 pytest
 ```
+
+## Credits
+
+Made by [Carl Justin Lumanglas](https://github.com/cjustindevs), BSIT student at Divine Word College of Calapan, with help from Claude, an AI assistant. MIT license.
