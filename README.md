@@ -1,6 +1,17 @@
-# leakwhy
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-mascot-dark.svg">
+    <img src="docs/brand/logo-mascot-light.svg" alt="leakwhy" width="420">
+  </picture>
+</h1>
 
-Finds places where personal data leaves a program, and shows which commit added each one and why.
+<p align="center">Finds places where personal data leaves a program, and shows which commit added each one and why.</p>
+
+<p align="center">
+  <a href="docs/leakwhy-video.mp4"><img src="docs/video-preview.gif" alt="Scenes from the leakwhy video: a drop with a face escapes from the code and is followed back through the Git history to the commit where it started" width="640"></a>
+  <br>
+  <a href="docs/leakwhy-video.mp4"><b>Watch the 1-minute video with sound</b></a>
+</p>
 
 <p align="center"><img src="docs/demo.png" alt="Terminal output of leakwhy scan: a leaked student number, the commit that added it, and the advice to remove it" width="820"></p>
 
@@ -140,7 +151,7 @@ Measured results, including the mistakes, are in `eval/results`.
 | `src/leakwhy/report.py` | Terminal, JSON and SARIF output |
 | `examples` | Script that makes the demo project |
 | `eval` | Test cases and results |
-| `docs` | Paper |
+| `docs` | Paper, video and logos |
 
 ## Test
 
