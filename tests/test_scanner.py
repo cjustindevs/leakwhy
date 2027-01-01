@@ -117,3 +117,58 @@ def test_allow_needs_a_reason(tmp_path):
 def test_bad_file_is_reported_not_fatal(tmp_path):
     (tmp_path / "old.py").write_text("print 'x'\n")
     assert scan(str(tmp_path))[1] == ["old.py"]
+
+
+# ---- added in 0.2.0, each from a mistake found in the evaluation
+def test_list_append_and_star_args(tmp_path):
+    f = leaks(tmp_path, """
+        def note(*parts): print(*parts)
+        def a(email):
+            rows = []
+            rows.append(email)
+            print(rows)
+            note("to", email)
+    """)
+    assert [x.line for x in f] == [6, 7]
+
+
+def test_inherited_dataclass_and_dict(tmp_path):
+    f = leaks(tmp_path, """
+        from dataclasses import dataclass
+        @dataclass
+        class Person:
+            full_name: str
+        @dataclass
+        class Student(Person):
+            section: str
+        def a(s: Student): print(s)
+        class User:
+            def __init__(self, email): self.email = email
+        def b(u: User): print(u.__dict__)
+    """)
+    assert [x.line for x in f] == [9, 12]
+
+
+def test_settings_and_error_fields_are_not_people(tmp_path):
+    assert not leaks(tmp_path, """
+        import requests
+        def a(settings, apiAddress):
+            print(settings.ALERT_EMAILS)
+            requests.get(apiAddress)
+            raise ValidationError({"password_repeat": "does not match"})
+    """)
+
+
+def test_blood_type():
+    assert classify("blood_type").law == "SPI"
+
+
+def test_password_sent_to_a_service_is_not_removed(tmp_path):
+    from leakwhy.advise import advise
+    f = leaks(tmp_path, """
+        import requests
+        def a(password):
+            requests.post("https://db.test", data={"p": password})
+            print(password)
+    """)
+    assert [advise(x, None).action for x in f] == ["review", "remove"]

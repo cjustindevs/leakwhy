@@ -15,8 +15,11 @@ class Advice:
 
 
 def advise(f: Finding, why: Optional[Why]) -> Advice:
-    if f.allowed and "CRED" not in f.law:
+    if f.allowed and ("CRED" not in f.law or f.sink == "network"):
         return Advice("accepted", f"Accepted in the code: {f.allowed}")
+    if "CRED" in f.law and f.sink == "network":
+        return Advice("review", "A password may be needed to sign in here. Check that the address is "
+                                "the right service and that it uses HTTPS.")
     if "CRED" in f.law:
         return Advice("remove", "Passwords and one-time codes should never be written out.")
     if why is None or why.origin is None:

@@ -28,6 +28,7 @@ PASS_THROUGH = {"str", "repr", "format", "dumps", "dict", "list", "tuple", "set"
                 "map", "filter", "next", "max", "min", "sum", "join", "round", "iter", "deepcopy",
                 "copy"}
 GETTERS = {"get", "getlist", "pop", "setdefault", "getvalue"}
+GROWERS = {"append", "extend", "insert", "add", "update", "appendleft"}
 FETCH_PREFIX = {"get", "fetch", "load", "find", "read", "lookup"}
 ALLOW = re.compile(r"#\s*leakwhy:\s*allow\b[ :,-]*(.*)")
 
@@ -53,6 +54,7 @@ class Summary:
     sinks: Dict[int, Set[Tuple[str, str, int]]] = field(default_factory=dict)
     params: List[str] = field(default_factory=list)
     method: bool = False
+    star: int = -1  # position used for everything passed to *args
 
 
 @dataclass
@@ -116,6 +118,7 @@ class Project:
         self.inter = interprocedural
         self.summaries: Dict[str, Summary] = {}
         self.class_repr: Dict[str, FrozenSet[Taint]] = {}
+        self.class_fields: Dict[str, FrozenSet[Taint]] = {}
         self.class_names: Set[str] = set()
         self.findings: Dict[Tuple[str, int, str], Finding] = {}
 
@@ -189,7 +192,9 @@ class Analyzer:
             obj = self.p.resolve(self.m, ann) if ann else None
             env[a.arg] = Val(frozenset(ts), obj=obj if obj in self.p.class_names else None)
         if args.vararg:
-            env[args.vararg.arg] = EMPTY
+            i = len(args.posonlyargs + args.args + args.kwonlyargs)
+            summ.star = i
+            env[args.vararg.arg] = Val(frozenset({Taint(args.vararg.arg, None, i)}))
         if args.kwarg:
             env[args.kwarg.arg] = EMPTY
         self.block(node.body, env)
@@ -203,10 +208,18 @@ class Analyzer:
 
     def klass(self, node: ast.ClassDef, env) -> None:
         saved, self.cls = self.cls, node.name
+        names = {t.attr for st in ast.walk(node) if isinstance(st, ast.Assign) for t in st.targets
+                 if isinstance(t, ast.Attribute) and _dotted(t.value) == "self"}
+        names |= {st.target.id for st in node.body
+                  if isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name)}
+        self.p.class_fields[f"{self.m.name}:{node.name}"] = frozenset(
+            Taint(x, classify(x, node.name)) for x in names if classify(x, node.name))
         decorators = {_dotted(d).split(".")[-1] for d in node.decorator_list}
         bases = {_dotted(b).split(".")[-1] for b in node.bases}
         if "dataclass" in decorators or bases & {"NamedTuple", "BaseModel"}:
             shown = set()
+            for b in node.bases:
+                shown |= self.p.class_repr.get(self.p.resolve(self.m, _dotted(b)) or "", frozenset())
             for st in node.body:
                 if isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name):
                     hidden = isinstance(st.value, ast.Call) and any(
@@ -246,7 +259,9 @@ class Analyzer:
                     self.summary.returns |= v.taints
         elif isinstance(st, ast.Raise):
             if isinstance(st.exc, ast.Call):
-                vals = [self.ev(a, env) for a in st.exc.args]
+                vals = []
+                for a in st.exc.args:
+                    vals += [self.ev(x, env) for x in a.values] if isinstance(a, ast.Dict) else [self.ev(a, env)]
                 self.sink("exception", st, vals)
             elif st.exc is not None:
                 self.ev(st.exc, env)
@@ -368,6 +383,8 @@ class Analyzer:
             if owner == "self" and self.cls:
                 owner = self.cls
             base = self.ev(n.value, env)
+            if n.attr == "__dict__" and base.obj:
+                return Val(self.p.class_fields.get(base.obj, frozenset()))
             kind = classify(n.attr, owner)
             if kind:
                 return Val(frozenset({Taint(key, kind)}))
@@ -478,13 +495,20 @@ class Analyzer:
         if last in PASS_THROUGH:
             vals = [self.text(v) for v in values] + [receiver]
             if last == "vars" and args and args[0].obj:
-                vals.append(Val(self.p.class_repr.get(args[0].obj, frozenset())))
+                vals.append(Val(self.p.class_fields.get(args[0].obj, frozenset())))
             return _union(vals)
         ftoks = tokens(last)
         if len(ftoks) > 1 and ftoks[0] in FETCH_PREFIX:
             k = classify("_".join(ftoks[1:]))
             if k:
                 return Val(frozenset({Taint(f"{last}()", k)}))
+        if last in GROWERS and isinstance(n.func, ast.Attribute):
+            base = _dotted(n.func.value)
+            if base in env:
+                old = env[base]
+                env[base] = Val(old.taints | _union(self.text(v) for v in values).taints, False,
+                                None, old.obj)
+            return EMPTY
         # Methods of a personal value (email.lower()) still return that value.
         return Val(receiver.taints, receiver.clean and not receiver.taints)
 
@@ -492,6 +516,9 @@ class Analyzer:
         s = self.p.summaries[target]
         shift = 1 if s.method else 0
         bound = {i + shift: v for i, v in enumerate(args)}
+        extra = [v for i, v in bound.items() if i >= len(s.params)]
+        if s.star >= 0 and extra:
+            bound[s.star] = _union(self.text(v) for v in extra)
         for k, v in kws.items():
             if k in s.params:
                 bound[s.params.index(k)] = v

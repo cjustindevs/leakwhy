@@ -11,7 +11,7 @@ from .taxonomy import tokens
 
 GIT = ["git", "--no-pager", "-c", "core.fsmonitor=false", "-c", "core.quotepath=false"]
 ISSUE = re.compile(r"(?<![\w/])#(\d+)\b")
-CLOSES = r"\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?|naayos)\b[^\n]{0,60}?#%s\b"
+CLOSES = r"(?<!not )(?<!n't )\b(?:fix(?:e[sd])?|close[sd]?|resolve[sd]?|naayos)\b[^\n]{0,60}?#%s\b"
 
 PURPOSES = [  # first match wins
     ("diagnostic", r"\bdebug\w*|\btrac(?:e|ing)\b|\btemp(?:orary|orarily)?\b|\binvestigat\w*|"

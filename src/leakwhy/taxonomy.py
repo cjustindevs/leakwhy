@@ -63,12 +63,26 @@ def is_person(name: str) -> bool:
     return bool(toks) and (toks[-1] in PERSON or toks[-1].rstrip("s") in PERSON)
 
 
+# settings.ALERT_EMAILS and messages["email"] are about personal data, not from a person.
+CONFIG_OWNERS = {"settings", "config", "configuration", "environ", "options", "messages", "constants"}
+NOT_A_HOME = {"ip", "mac", "server", "host", "memory", "bind", "api", "web", "url", "listen"}
+
+
 def classify(name: str, owner: str = "") -> Optional[Kind]:
     """Return the kind of personal data that `name` seems to hold, or None."""
     toks = tokens(name)
+    kind = _classify(toks, owner)
+    if kind and kind.law != "CRED":
+        otoks = tokens(owner)
+        if (otoks and otoks[-1] in CONFIG_OWNERS) or (name.isupper() and len(toks) > 1):
+            return None
+    return kind
+
+
+def _classify(toks: Tuple[str, ...], owner: str) -> Optional[Kind]:
     if not toks or toks[0] in ("is", "has", "can", "should", "num", "n", "count"):
         return None
-    if toks[-1] in NOT_DATA:
+    if toks[-1] in NOT_DATA and toks[-2:] != ("blood", "type"):
         return None
     if toks[-1] in ("name", "names"):
         if (len(toks) > 1 and toks[-2] in PERSON) or (len(toks) == 1 and owner and is_person(owner)):
@@ -78,7 +92,7 @@ def classify(name: str, owner: str = "") -> Optional[Kind]:
         for i in range(len(toks) - n + 1):
             window = toks[i:i + n]
             if window == phrase or window == phrase[:-1] + (phrase[-1] + "s",):
-                if phrase == ("address",) and i and toks[i - 1] in ("ip", "mac", "server", "host", "memory", "bind"):
+                if phrase == ("address",) and i and toks[i - 1] in NOT_A_HOME:
                     return None
                 return kind
     return None
