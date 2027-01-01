@@ -95,3 +95,10 @@ def test_ai_answer_with_unknown_commit_is_dropped(demo, answer, kept):
 def test_ai_offline_is_fine(demo):
     f, w, a = by_file(demo)["auth.py"]
     assert explain.explain(f, w, a, "m", url="http://127.0.0.1:9/") is None
+
+
+def test_hidden_terminal_codes_are_not_printed(demo):
+    from leakwhy.report import text
+    items = cli.collect(str(demo))[0]
+    items[0][1].origin.subject = "ok\x1b[2J\u202e"
+    assert "\x1b" not in text(items, 1, [], False) and "\u202e" not in text(items, 1, [], False)
