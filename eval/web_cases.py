@@ -1,0 +1,86 @@
+"""Held-out cases for the seven added languages. Written after 0.3.0 was frozen; run once.
+
+Ten programs per language: six with one leak, four safe. LEAK marks a correct line.
+"""
+C = {}
+def add(lang, ext, *cases):
+    for name, code in cases:
+        C[f"{lang}/{name}"] = (ext, code)
+
+add("JavaScript", ".js",
+ ("express_body", "app.post('/login', (req, res) => {\n  const user = req.body.email;\n  console.log('login from', user); // LEAK\n  res.send('ok');\n});"),
+ ("async_row", "async function show(id) {\n  const [rows] = await db.query('SELECT * FROM students WHERE id = ?', [id]);\n  const s = rows[0];\n  logger.debug(`found ${s.full_name}`); // LEAK\n}"),
+ ("spread", "function save(form) {\n  const data = { ...form, birthday: form.birthday };\n  console.table(data); // LEAK\n}"),
+ ("axios_then", "const sync = (patient) =>\n  axios.post('https://api.test/p', { id: patient.id, diagnosis: patient.diagnosis }); // LEAK"),
+ ("class_method", "class Auth {\n  trace(x) { console.log(x); }\n  login(email) { this.trace(email); } // LEAK\n}"),
+ ("template_join", "const list = students.map(s => s.phone).join(', ');\nconsole.warn('numbers: ' + list); // LEAK"),
+ ("safe_validation", "if (!email) {\n  console.log('email is required');\n}\nconsole.log(Boolean(email));"),
+ ("safe_response", "app.get('/me', (req, res) => {\n  res.json({ email: req.user.email });\n});"),
+ ("safe_masked", "console.log(maskPhone(user.phone), students.length);"),
+ ("safe_handler", "const setEmail = (v) => update(v);\nconsole.log('ready', setEmail);"))
+add("TypeScript", ".tsx",
+ ("typed_param", "export function enroll(student: Student, year: number): void {\n  console.log(`enroll ${student.studentNo} ${year}`); // LEAK\n}"),
+ ("use_state", "export default function Login() {\n  const [email, setEmail] = useState('');\n  const submit = () => {\n    console.log(email); // LEAK\n  };\n  return <button onClick={submit}>Go</button>;\n}"),
+ ("use_effect", "function Card({ patient }: { patient: Patient }) {\n  useEffect(() => {\n    console.info('loaded', patient.diagnosis); // LEAK\n  }, [patient]);\n  return null;\n}"),
+ ("error_class", "export function check(email: string) {\n  if (!email.includes('@')) {\n    throw new ValidationError(`Bad address: ${email}`); // LEAK\n  }\n}"),
+ ("nest_logger", "@Injectable()\nexport class UserService {\n  private readonly logger = new Logger('User');\n  create(dto: CreateUserDto) {\n    this.logger.log(`creating ${dto.email}`); // LEAK\n  }\n}"),
+ ("as_cast", "const grade = (row as any).grade as number;\nsessionStorage.setItem('g', String(grade)); // LEAK"),
+ ("safe_jsx", "export const Profile = ({ user }: Props) => <p>{user.email}</p>;"),
+ ("safe_type", "interface User { email: string; birthday: Date }\ntype Keys = keyof User;\nconsole.log('types loaded');"),
+ ("safe_compare", "const passed: boolean = grade >= 75;\nconsole.log(passed);"),
+ ("safe_enum", "enum Field { Email = 'email', Phone = 'phone' }\nconsole.log(Field.Email);"))
+add("PHP", ".php",
+ ("laravel_log", "<?php\nclass StudentController {\n  public function store(Request $request) {\n    $student = Student::create($request->validated());\n    Log::info('New student', ['lrn' => $student->lrn]); // LEAK\n  }\n}"),
+ ("mysqli_row", "<?php\n$res = mysqli_query($con, $sql);\nwhile ($row = mysqli_fetch_assoc($res)) {\n  error_log($row['address']); // LEAK\n}"),
+ ("concat_assign", "<?php\n$msg = 'Payroll: ';\n$msg .= $employee->salary;\nfile_put_contents('php://stderr', 'x');\nerror_log($msg); // LEAK"),
+ ("session_dump", "<?php\nsession_start();\n$me = $_SESSION['email'];\nvar_dump($me); // LEAK"),
+ ("curl_post", "<?php\n$ch = curl_init('https://sms.test');\ncurl_setopt($ch, CURLOPT_POSTFIELDS, ['to' => $guardian['mobile']]); // LEAK"),
+ ("private_helper", "<?php\nclass A {\n  private function debug($v) { error_log(print_r($v, true)); }\n  public function run($user) { $this->debug($user->birthdate); } // LEAK\n}"),
+ ("safe_echo", "<?php\n$name = htmlspecialchars($student['name']);\necho \"<td>$name</td>\";"),
+ ("safe_hash", "<?php\n$p = Hash::make($request->password);\nLog::debug($p);"),
+ ("safe_isset", "<?php\nif (!isset($_POST['email'])) { error_log('no email sent'); }"),
+ ("safe_count", "<?php\nerror_log('rows: ' . count($grades));"))
+add("Java", ".java",
+ ("getter", "class A {\n  void show(Student s) {\n    System.out.println(\"Student: \" + s.getFullName()); // LEAK\n  }\n}"),
+ ("slf4j", "class A {\n  private static final Logger LOG = LoggerFactory.getLogger(A.class);\n  void pay(Employee e) {\n    double salary = e.getSalary();\n    LOG.debug(\"paying {}\", salary); // LEAK\n  }\n}"),
+ ("string_format", "class A {\n  void f(String birthDate) {\n    String m = String.format(\"born %s\", birthDate);\n    System.err.println(m); // LEAK\n  }\n}"),
+ ("android", "class A {\n  void onLogin(EditText field) {\n    String email = field.getText().toString();\n    Log.d(\"LOGIN\", email); // LEAK\n  }\n}"),
+ ("builder", "class A {\n  void f(Patient p) {\n    StringBuilder sb = new StringBuilder();\n    sb.append(p.getDiagnosis());\n    System.out.println(sb.toString()); // LEAK\n  }\n}"),
+ ("exception", "class A {\n  User find(String email) {\n    throw new NotFoundException(\"no user \" + email); // LEAK\n  }\n}"),
+ ("safe_id", "class A {\n  void f(Order o) { System.out.println(\"order \" + o.getId()); }\n}"),
+ ("safe_empty", "class A {\n  void f(String email) { System.out.println(email.isEmpty()); }\n}"),
+ ("safe_setter", "class A {\n  private String email;\n  void setEmail(String email) { this.email = email; }\n  String getEmail() { return email; }\n}"),
+ ("safe_constant", "class A {\n  static final String EMAIL_FIELD = \"email\";\n  void f() { System.out.println(EMAIL_FIELD); }\n}"))
+add("C#", ".cs",
+ ("ilogger", "class A {\n  public IActionResult Post(RegisterModel model) {\n    _logger.LogInformation(\"Registered {Email}\", model.Email); // LEAK\n    return Ok();\n  }\n}"),
+ ("interpolated", "class A {\n  void Show(Student student) {\n    var line = $\"{student.LastName}: {student.Gpa}\";\n    Console.WriteLine(line); // LEAK\n  }\n}"),
+ ("linq", "class A {\n  void F(List<User> users) {\n    var all = string.Join(\",\", users.Select(u => u.Phone));\n    Console.WriteLine(all); // LEAK\n  }\n}"),
+ ("http_json", "class A {\n  async Task Send(Patient patient) {\n    await _httpClient.PostAsJsonAsync(\"/p\", new { patient.BloodType, Dx = patient.Diagnosis }); // LEAK\n  }\n}"),
+ ("expression_body", "class A {\n  void Log(string m) => Console.WriteLine(m);\n  void Run(string passportNo) { Log(passportNo); } // LEAK\n}"),
+ ("rethrow", "class A {\n  void F(string email) {\n    throw new InvalidOperationException($\"No account for {email}\"); // LEAK\n  }\n}"),
+ ("safe_property", "class User {\n  public string Email { get; set; }\n  public DateTime BirthDate { get; set; }\n}"),
+ ("safe_nameof", "class A {\n  void F(string email) { Console.WriteLine(nameof(email)); }\n}"),
+ ("safe_length", "class A {\n  void F(string password) { Console.WriteLine(password.Length); }\n}"),
+ ("safe_view", "class A {\n  IActionResult F(User user) { return View(new { user.Email }); }\n}"))
+add("Ruby", ".rb",
+ ("rails_create", "class UsersController\n  def create\n    @user = User.new(user_params)\n    logger.info \"signup #{@user.email}\" # LEAK\n  end\nend"),
+ ("params_nested", "def update\n  phone = params[:user][:phone]\n  puts phone # LEAK\nend"),
+ ("each_block", "students.each do |student|\n  puts \"#{student.last_name} #{student.section}\" # LEAK\nend"),
+ ("string_append", "def report(patient)\n  out = 'Dx: '\n  out << patient.diagnosis\n  puts out # LEAK\nend"),
+ ("raise_class", "def find(email)\n  raise ArgumentError, \"unknown #{email}\" # LEAK\nend"),
+ ("helper", "def trace(x)\n  Rails.logger.debug(x)\nend\ndef pay(employee)\n  trace(employee.salary) # LEAK\nend"),
+ ("safe_symbol", "validates :email, presence: true\nputs :email"),
+ ("safe_present", "def f(user)\n  puts user.email.present?\nend"),
+ ("safe_digest", "def f(user)\n  puts Digest::SHA256.hexdigest(user.email)\nend"),
+ ("safe_accessor", "class Student\n  attr_accessor :birthday, :grade\nend"))
+add("Go", ".go",
+ ("struct_field", "package m\nfunc show(s Student) {\n\tfmt.Printf(\"%s\\n\", s.FullName) // LEAK\n}"),
+ ("json_decode", "package m\nfunc login(w http.ResponseWriter, r *http.Request) {\n\tvar in LoginInput\n\tjson.NewDecoder(r.Body).Decode(&in)\n\tlog.Println(\"try\", in.Password) // LEAK\n}"),
+ ("sprintf", "package m\nfunc f(u *User) {\n\tmsg := fmt.Sprintf(\"user %s\", u.Email)\n\tlog.Print(msg) // LEAK\n}"),
+ ("zap", "package m\nfunc f(logger *zap.Logger, phone string) {\n\tlogger.Info(\"otp sent\", zap.String(\"phone\", phone)) // LEAK\n}"),
+ ("wrapped_error", "package m\nfunc find(email string) error {\n\treturn fmt.Errorf(\"no user %q\", email) // LEAK\n}"),
+ ("whole_struct", "package m\ntype Patient struct {\n\tName string\n\tDiagnosis string\n}\nfunc f(p Patient) {\n\tfmt.Printf(\"%+v\\n\", p) // LEAK\n}"),
+ ("safe_len", "package m\nfunc f(emails []string) { fmt.Println(len(emails)) }"),
+ ("safe_response", "package m\nfunc f(w http.ResponseWriter, u User) { json.NewEncoder(w).Encode(u.Email) }"),
+ ("safe_error", "package m\nvar ErrEmail = errors.New(\"invalid email\")"),
+ ("safe_addr", "package m\nfunc f(addr string) { log.Println(\"listening on\", addr) }"))
