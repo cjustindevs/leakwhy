@@ -102,3 +102,11 @@ def test_hidden_terminal_codes_are_not_printed(demo):
     items = cli.collect(str(demo))[0]
     items[0][1].origin.subject = "ok\x1b[2J\u202e"
     assert "\x1b" not in text(items, 1, [], False) and "\u202e" not in text(items, 1, [], False)
+
+
+@pytest.mark.parametrize("m,closed", [("Fixes #80", True), ("Does not fix #80 yet", False),
+                                      ("Doesn't fix #80", False), ("See #80", False)])
+def test_closing_words(m, closed):
+    import re
+    from leakwhy.history import CLOSES
+    assert bool(re.search(CLOSES % "80", m, re.I)) is closed
