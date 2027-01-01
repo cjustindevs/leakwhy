@@ -9,11 +9,14 @@ Finds places where personal data leaves a program, and shows which commit added 
 Needs Python 3.9 or newer and Git.
 
 ```bash
-pip install -e ".[web]"     # from this folder, all languages
-# or: pip install -e .       Python projects only, nothing else to download
+git clone https://github.com/cjustindevs/leakwhy.git
+cd leakwhy
+pip install -e ".[web]"
 python examples/make_demo.py demo
 leakwhy scan demo
 ```
+
+For Python projects only, `pip install -e .` is enough and downloads nothing else.
 
 ## Languages
 
