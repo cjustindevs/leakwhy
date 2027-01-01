@@ -1,0 +1,47 @@
+{
+ "repos": 12,
+ "repos_with_python": 12,
+ "lines": 1336752,
+ "commits": 142518,
+ "repos_with_findings": 11,
+ "findings": 138,
+ "skipped_files": 0,
+ "sink": {
+  "exception": 49,
+  "log": 42,
+  "network": 18,
+  "console": 29
+ },
+ "severity": {
+  "MEDIUM": 122,
+  "HIGH": 16
+ },
+ "purpose": {
+  "unknown": 89,
+  "functional": 23,
+  "mechanical": 19,
+  "diagnostic": 7
+ },
+ "vague": {
+  "false": 137,
+  "true": 1
+ },
+ "action": {
+  "review": 117,
+  "remove": 14,
+  "mask": 7
+ },
+ "categories": {
+  "contact": 104,
+  "demographic": 2,
+  "credential": 14,
+  "identity": 21,
+  "financial": 1
+ },
+ "with_issue": 50,
+ "resolved": 2,
+ "origin_differs_from_blame": 47,
+ "no_origin": 0,
+ "origin_commits": 100,
+ "seconds": 172.4
+}

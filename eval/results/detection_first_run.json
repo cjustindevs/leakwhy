@@ -1,0 +1,251 @@
+{
+ "Regex": {
+  "tp": 12,
+  "fp": 14,
+  "fn": 27,
+  "precision": 0.462,
+  "recall": 0.308,
+  "f1": 0.369,
+  "groups": {
+   "direct": [
+    11,
+    0,
+    0
+   ],
+   "flow": [
+    0,
+    0,
+    12
+   ],
+   "calls": [
+    1,
+    0,
+    9
+   ],
+   "objects": [
+    0,
+    0,
+    6
+   ],
+   "safe": [
+    0,
+    14,
+    0
+   ]
+  },
+  "wrong": [
+   "flow/rename_twice fp=0 fn=1",
+   "flow/fstring_variable fp=0 fn=1",
+   "flow/tuple_unpack fp=0 fn=1",
+   "flow/augmented fp=0 fn=1",
+   "flow/loop fp=0 fn=1",
+   "flow/comprehension fp=0 fn=1",
+   "flow/branch fp=0 fn=1",
+   "flow/dict_then_json fp=0 fn=1",
+   "flow/list_append fp=0 fn=1",
+   "flow/dict_update fp=0 fn=1",
+   "flow/database_row fp=0 fn=1",
+   "flow/walrus fp=0 fn=1",
+   "calls/wrapper fp=0 fn=1",
+   "calls/two_levels fp=0 fn=1",
+   "calls/return_value fp=0 fn=1",
+   "calls/method fp=0 fn=1",
+   "calls/keyword_argument fp=0 fn=1",
+   "calls/called_before_defined fp=0 fn=1",
+   "calls/attribute_between_methods fp=0 fn=1",
+   "calls/instance_method fp=0 fn=1",
+   "calls/star_args fp=0 fn=1",
+   "objects/dataclass fp=0 fn=1",
+   "objects/custom_str fp=0 fn=1",
+   "objects/vars fp=0 fn=1",
+   "objects/dunder_dict fp=0 fn=1",
+   "objects/whole_form fp=0 fn=1",
+   "objects/inherited_dataclass fp=0 fn=1",
+   "safe/masked fp=1 fn=0",
+   "safe/length fp=1 fn=0",
+   "safe/count fp=1 fn=0",
+   "safe/message_only fp=1 fn=0",
+   "safe/ip_address fp=1 fn=0",
+   "safe/comparison fp=1 fn=0",
+   "safe/error_field_name fp=1 fn=0",
+   "safe/email_subject fp=1 fn=0",
+   "safe/sliced_last_four fp=1 fn=0",
+   "safe/grade_level_menu fp=1 fn=0",
+   "safe/age_of_cache fp=1 fn=0",
+   "safe/web_page_address fp=1 fn=0",
+   "safe/asterisks fp=1 fn=0",
+   "safe/constant_sample fp=1 fn=0"
+  ]
+ },
+ "Semgrep taint": {
+  "tp": 21,
+  "fp": 8,
+  "fn": 18,
+  "precision": 0.724,
+  "recall": 0.538,
+  "f1": 0.618,
+  "groups": {
+   "direct": [
+    10,
+    0,
+    1
+   ],
+   "flow": [
+    9,
+    0,
+    3
+   ],
+   "calls": [
+    1,
+    0,
+    9
+   ],
+   "objects": [
+    1,
+    0,
+    5
+   ],
+   "safe": [
+    0,
+    8,
+    0
+   ]
+  },
+  "wrong": [
+   "direct/http_params fp=0 fn=1",
+   "flow/list_append fp=0 fn=1",
+   "flow/dict_update fp=0 fn=1",
+   "flow/database_row fp=0 fn=1",
+   "calls/wrapper fp=0 fn=1",
+   "calls/two_levels fp=0 fn=1",
+   "calls/return_value fp=0 fn=1",
+   "calls/method fp=0 fn=1",
+   "calls/keyword_argument fp=0 fn=1",
+   "calls/called_before_defined fp=0 fn=1",
+   "calls/attribute_between_methods fp=0 fn=1",
+   "calls/instance_method fp=0 fn=1",
+   "calls/star_args fp=0 fn=1",
+   "objects/dataclass fp=0 fn=1",
+   "objects/custom_str fp=0 fn=1",
+   "objects/vars fp=0 fn=1",
+   "objects/whole_form fp=0 fn=1",
+   "objects/inherited_dataclass fp=0 fn=1",
+   "safe/ip_address fp=1 fn=0",
+   "safe/comparison fp=1 fn=0",
+   "safe/dict_safe_key fp=1 fn=0",
+   "safe/grade_level_menu fp=1 fn=0",
+   "safe/age_of_cache fp=1 fn=0",
+   "safe/web_page_address fp=1 fn=0",
+   "safe/function_named_mail fp=1 fn=0",
+   "safe/constant_sample fp=1 fn=0"
+  ]
+ },
+ "leakwhy, no summaries": {
+  "tp": 24,
+  "fp": 4,
+  "fn": 15,
+  "precision": 0.857,
+  "recall": 0.615,
+  "f1": 0.716,
+  "groups": {
+   "direct": [
+    11,
+    0,
+    0
+   ],
+   "flow": [
+    9,
+    0,
+    3
+   ],
+   "calls": [
+    1,
+    0,
+    9
+   ],
+   "objects": [
+    3,
+    0,
+    3
+   ],
+   "safe": [
+    0,
+    4,
+    0
+   ]
+  },
+  "wrong": [
+   "flow/list_append fp=0 fn=1",
+   "flow/dict_update fp=0 fn=1",
+   "flow/database_row fp=0 fn=1",
+   "calls/wrapper fp=0 fn=1",
+   "calls/two_levels fp=0 fn=1",
+   "calls/return_value fp=0 fn=1",
+   "calls/method fp=0 fn=1",
+   "calls/keyword_argument fp=0 fn=1",
+   "calls/called_before_defined fp=0 fn=1",
+   "calls/attribute_between_methods fp=0 fn=1",
+   "calls/instance_method fp=0 fn=1",
+   "calls/star_args fp=0 fn=1",
+   "objects/dunder_dict fp=0 fn=1",
+   "objects/whole_form fp=0 fn=1",
+   "objects/inherited_dataclass fp=0 fn=1",
+   "safe/sliced_last_four fp=1 fn=0",
+   "safe/grade_level_menu fp=1 fn=0",
+   "safe/age_of_cache fp=1 fn=0",
+   "safe/web_page_address fp=1 fn=0"
+  ]
+ },
+ "leakwhy": {
+  "tp": 29,
+  "fp": 4,
+  "fn": 10,
+  "precision": 0.879,
+  "recall": 0.744,
+  "f1": 0.806,
+  "groups": {
+   "direct": [
+    11,
+    0,
+    0
+   ],
+   "flow": [
+    9,
+    0,
+    3
+   ],
+   "calls": [
+    6,
+    0,
+    4
+   ],
+   "objects": [
+    3,
+    0,
+    3
+   ],
+   "safe": [
+    0,
+    4,
+    0
+   ]
+  },
+  "wrong": [
+   "flow/list_append fp=0 fn=1",
+   "flow/dict_update fp=0 fn=1",
+   "flow/database_row fp=0 fn=1",
+   "calls/keyword_argument fp=0 fn=1",
+   "calls/attribute_between_methods fp=0 fn=1",
+   "calls/instance_method fp=0 fn=1",
+   "calls/star_args fp=0 fn=1",
+   "objects/dunder_dict fp=0 fn=1",
+   "objects/whole_form fp=0 fn=1",
+   "objects/inherited_dataclass fp=0 fn=1",
+   "safe/sliced_last_four fp=1 fn=0",
+   "safe/grade_level_menu fp=1 fn=0",
+   "safe/age_of_cache fp=1 fn=0",
+   "safe/web_page_address fp=1 fn=0"
+  ]
+ },
+ "_cases": 60
+}
