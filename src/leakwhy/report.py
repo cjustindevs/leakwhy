@@ -61,7 +61,7 @@ def as_sarif(items) -> str:
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
         "runs": [{"tool": {"driver": {"name": "leakwhy", "version": __version__, "rules": [
             {"id": f"leakwhy/{s}", "shortDescription": {"text": f"Personal data reaches a {s} sink"}}
-            for s in ("console", "log", "network", "exception")]}},
+            for s in ("console", "log", "network", "exception", "storage")]}},
             "results": [{
                 "ruleId": f"leakwhy/{f.sink}", "level": level[f.severity],
                 "message": {"text": f"{', '.join(f.fields)} reaches a {f.sink} sink. {a.reason}"},

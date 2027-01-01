@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "leakwhy"
-version = "0.2.0"
-description = "Find personal data leaks in Python code, and why each one was added."
+version = "0.3.0"
+description = "Find personal data leaks in source code, and why each one was added."
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Carl Justin Lumanglas" }]
@@ -13,6 +13,16 @@ license = { text = "MIT" }
 dependencies = []
 
 [project.optional-dependencies]
+web = [
+  "tree-sitter>=0.23",
+  "tree-sitter-javascript>=0.23",
+  "tree-sitter-typescript>=0.23",
+  "tree-sitter-php>=0.23",
+  "tree-sitter-java>=0.23",
+  "tree-sitter-c-sharp>=0.23",
+  "tree-sitter-ruby>=0.23",
+  "tree-sitter-go>=0.23",
+]
 dev = ["pytest>=7"]
 
 [project.scripts]

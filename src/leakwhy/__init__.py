@@ -1,2 +1,2 @@
-"""leakwhy: find personal data leaks in Python code, and why each one was added."""
-__version__ = "0.2.0"
+"""leakwhy: find personal data leaks in source code, and why each one was added."""
+__version__ = "0.3.0"

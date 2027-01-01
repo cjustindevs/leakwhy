@@ -14,7 +14,8 @@ from typing import Dict, FrozenSet, Iterable, List, Optional, Set, Tuple
 from .taxonomy import Kind, classify, is_person, tokens
 
 SKIP_DIRS = {".git", "venv", ".venv", "env", "node_modules", "__pycache__", "site-packages",
-             "migrations", "build", "dist", ".tox"}
+             "migrations", "build", "dist", ".tox", "vendor", "bower_components", ".next", ".nuxt",
+             "target", "obj", "coverage", ".gradle"}
 LOG_METHODS = {"debug", "info", "warning", "warn", "error", "critical", "exception", "log"}
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "request"}
 HTTP_MODULES = {"requests", "httpx"}
@@ -30,7 +31,7 @@ PASS_THROUGH = {"str", "repr", "format", "dumps", "dict", "list", "tuple", "set"
 GETTERS = {"get", "getlist", "pop", "setdefault", "getvalue"}
 GROWERS = {"append", "extend", "insert", "add", "update", "appendleft"}
 FETCH_PREFIX = {"get", "fetch", "load", "find", "read", "lookup"}
-ALLOW = re.compile(r"#\s*leakwhy:\s*allow\b[ :,-]*(.*)")
+ALLOW = re.compile(r"(?:#|//|/\*)\s*leakwhy:\s*allow\b[ :,-]*(.*)")
 
 
 @dataclass(frozen=True)
@@ -573,28 +574,50 @@ class Analyzer:
                                        via or (old.via if old else ""), allowed)
 
 
-def load(root: str) -> Tuple[List[Module], List[str]]:
+def _files(root: str) -> Tuple[List[str], str]:
     root = os.path.abspath(root)
-    paths = []
     if os.path.isfile(root):
-        paths, base = [root], os.path.dirname(root)
-    else:
-        base = root
-        for d, dirs, files in os.walk(root):
-            dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS and not x.endswith(".egg-info"))
-            paths += [os.path.join(d, f) for f in sorted(files) if f.endswith(".py")]
-    mods, skipped = [], []
-    for p in paths:
-        rel = os.path.relpath(p, base)
-        try:
-            with open(p, encoding="utf-8-sig") as fh:
-                mods.append(Module(p, rel, fh.read()))
-        except (SyntaxError, UnicodeDecodeError, ValueError, OSError, RecursionError):
-            skipped.append(rel)
-    return mods, skipped
+        return [root], os.path.dirname(root)
+    paths = []
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS and not x.endswith(".egg-info"))
+        paths += [os.path.join(d, f) for f in sorted(files)]
+    return paths, root
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8-sig") as fh:
+        return fh.read()
 
 
 def scan(root: str, interprocedural: bool = True) -> Tuple[List[Finding], List[str], int]:
-    """Return (findings, files that could not be parsed, number of lines read)."""
-    mods, skipped = load(root)
-    return Project(mods, interprocedural).run(), skipped, sum(len(m.lines) for m in mods)
+    """Return (findings, files that could not be read, number of lines read)."""
+    from . import web
+    paths, base = _files(root)
+    mods, found, skipped, lines, parsers = [], [], [], 0, {}
+    for p in paths:
+        ext = os.path.splitext(p)[1].lower()
+        if ext != ".py" and ext not in web.LANGUAGES:
+            continue
+        rel = os.path.relpath(p, base)
+        try:
+            src = _read(p)
+            if ext == ".py":
+                mods.append(Module(p, rel, src))
+                continue
+            if web.looks_generated(src, os.path.basename(p)):
+                continue
+            if ext not in parsers:
+                parsers[ext] = web.available(ext)
+            parser, name = parsers[ext]
+            if parser is None:
+                skipped.append(f"{rel} ({name} needs: pip install \"leakwhy[web]\")")
+                continue
+            one = web.FileScan(parser, name, rel, src)
+            found += one.run()
+            lines += len(one.lines)
+        except (SyntaxError, UnicodeDecodeError, ValueError, OSError, RecursionError):
+            skipped.append(rel)
+    found += Project(mods, interprocedural).run()
+    found.sort(key=lambda f: (f.file, f.line))
+    return found, skipped, lines + sum(len(m.lines) for m in mods)

@@ -28,7 +28,7 @@ def collect(path, history=True, model=None, interprocedural=True):
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="leakwhy", description=__doc__ or
-                                "Find personal data leaks in Python code, and why each one was added.")
+                                "Find personal data leaks in source code, and why each one was added.")
     p.add_argument("--version", action="version", version=f"leakwhy {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("scan", help="scan a folder or a file")
