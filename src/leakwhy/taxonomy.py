@@ -31,7 +31,7 @@ _TERMS = {
         blood_type allergies disability sakit""",
     Kind("financial", "PI"): """salary bank_account account_number card_number credit_card cvv
         sahod sweldo""",
-    Kind("credential", "CRED"): "password passwd passcode otp pin_code",
+    Kind("credential", "CRED"): "password passwd passcode otp otp_code pin_code",
 }
 
 # person_name, student.name and patient["name"] are personal; file.name is not.
@@ -51,6 +51,13 @@ _PHRASES = sorted(
     key=lambda p: -len(p[0]),
 )
 _CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+
+
+# email_id points to a message and passwordManager is a product. A personal name has to end the
+# identifier, or be followed only by words that still describe the same value.
+SAME_VALUE = set("""value values string str text raw input old new current original normalized lower
+    upper trimmed plain line field_value first second primary home work mobile number numbers no
+    address addresses list array data info param arg var by for of in to from and with""".split())
 
 
 def tokens(name: str) -> Tuple[str, ...]:
@@ -94,5 +101,13 @@ def _classify(toks: Tuple[str, ...], owner: str) -> Optional[Kind]:
             if window == phrase or window == phrase[:-1] + (phrase[-1] + "s",):
                 if phrase == ("address",) and i and toks[i - 1] in NOT_A_HOME:
                     return None
+                rest = toks[i + n:]
+                if any(w not in SAME_VALUE and not w.isdigit() and not _known(rest) for w in rest):
+                    continue
                 return kind
     return None
+
+
+def _known(toks: Tuple[str, ...]) -> bool:
+    """True when the remaining words are themselves a personal name, as in email_password."""
+    return any(toks[-len(p):] == p for p, _ in _PHRASES)

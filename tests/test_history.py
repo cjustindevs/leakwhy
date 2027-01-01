@@ -110,3 +110,18 @@ def test_closing_words(m, closed):
     import re
     from leakwhy.history import CLOSES
     assert bool(re.search(CLOSES % "80", m, re.I)) is closed
+
+
+def test_history_works_for_other_languages(tmp_path):
+    pytest.importorskip("tree_sitter")
+    def commit(msg, code):
+        (tmp_path / "app.js").write_text(code)
+        for a in (["add", "-A"], ["-c", "user.name=a", "-c", "user.email=a@b.c", "commit", "-qm", msg]):
+            subprocess.run(["git", "-C", str(tmp_path), *a], check=True)
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    commit("Start", "function go(user) {\n  run(user);\n}\n")
+    commit("Debug empty cart #5", "function go(user) {\n  console.log(user.email);\n  run(user);\n}\n")
+    commit("Fixes #5", "function go(user) {\n  console.log(user.email);\n  run(user, 1);\n}\n")
+    commit("Format", "function go(user) {\n  console.log(\n    user.email,\n  );\n  run(user, 1);\n}\n")
+    _, why, advice, _ = cli.collect(str(tmp_path))[0][0]
+    assert why.origin.subject == "Debug empty cart #5" and advice.action == "remove"

@@ -1,6 +1,6 @@
 # leakwhy
 
-Finds places where personal data leaves a Python program, and shows which commit added each one and why.
+Finds places where personal data leaves a program, and shows which commit added each one and why.
 
 ```text
 $ leakwhy scan demo
@@ -14,13 +14,29 @@ MEDIUM  student_no -> console   auth.py:7
 
 ## Install
 
-Needs Python 3.9 or newer and Git. There are no other dependencies.
+Needs Python 3.9 or newer and Git.
 
 ```bash
-pip install -e .          # from this folder
+pip install -e ".[web]"     # from this folder, all languages
+# or: pip install -e .       Python projects only, nothing else to download
 python examples/make_demo.py demo
 leakwhy scan demo
 ```
+
+## Languages
+
+| Language | Files |
+|---|---|
+| Python | `.py` |
+| JavaScript | `.js` `.jsx` `.mjs` `.cjs`, and scripts inside `.html` |
+| TypeScript | `.ts` `.tsx`, and scripts inside `.vue` `.svelte` |
+| PHP | `.php` |
+| Java | `.java` |
+| C# | `.cs` |
+| Ruby | `.rb` |
+| Go | `.go` |
+
+Python has the deepest analysis: it follows data across files. The others follow data inside one file.
 
 ## Use
 
@@ -46,7 +62,7 @@ An `allow` without a reason is ignored.
 
 - It reads code and never runs it. Nothing leaves your computer.
 - It recognizes personal data by name, in English and Filipino. A value called `x` is missed unless it came from a named field.
-- It reads Python only. It does not check who is allowed to open a page.
+- It does not read SQL files or page templates such as Blade and Jinja. It does not check who is allowed to open a page.
 - When a commit message gives no reason, it says so. It does not guess.
 - It is a development aid, not legal advice about the Data Privacy Act.
 
@@ -55,6 +71,6 @@ Measured results, including the mistakes, are in `eval/results`.
 ## Test
 
 ```bash
-pip install -e '.[dev]'
+pip install -e '.[dev,web]'
 pytest
 ```

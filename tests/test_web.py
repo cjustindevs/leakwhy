@@ -49,3 +49,13 @@ def test_missing_parser_is_reported(tmp_path, monkeypatch):
     monkeypatch.setattr(web, "available", lambda ext: (None, "PHP"))
     (tmp_path / "a.php").write_text("<?php")
     assert "leakwhy[web]" in scan(str(tmp_path))[1][0]
+
+
+# ---- added in 0.3.1, each from a mistake found in public projects
+@pytest.mark.parametrize("name,code", [
+    ("a.js", "logger.info({ email_id: email.id, maxAgeMs });\n"),
+    ("a.cs", "class A { void F(Plan plan) {\n throw new E(Keys.BillingAddress, plan.PasswordManager.Seats);\n} }\n"),
+    ("a.go", "package m\nfunc f(u User) {\n\terr := send(u.Email)\n\tlog.Println(\"failed\", err)\n}\n"),
+    ("a.rb", "Rails.logger.warn(\"sent #{channel_emails_sent_today}\")\n")])
+def test_names_about_data_are_not_data(tmp_path, name, code):
+    assert lines(tmp_path, name, code) == []

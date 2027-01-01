@@ -210,7 +210,7 @@ class FileScan:
         fn = n.child_by_field_name("function")
         if fn is not None and fn.type in MEMBER:
             obj, mem = self.parts(fn)
-            return obj, self.text(mem).lstrip("."), arglist
+            return obj, self.text(mem).lstrip(".").split("<")[0], arglist
         if fn is not None:
             return None, self.text(fn).lstrip("\\"), arglist
         obj, mem = self.parts(n)
@@ -278,6 +278,9 @@ class FileScan:
                 env[base] = Val(old.t | item.t, False, fields)
             return
         last = key.split(".")[-1].lstrip("$@")
+        if last in ("err", "error", "ex", "exception"):
+            env[key] = CLEAN  # what went wrong, not the value that was passed
+            return
         owner = key.split(".")[-2].lstrip("$@") if "." in key else ""
         env[key] = self.named(last, owner, v if not loose else Val(v.t))
 
@@ -432,6 +435,9 @@ class FileScan:
         if key.lower() in WHOLE:
             return Val({Taint(key, RECORD, -1)})
         owner = self.path(obj).split(".")[-1].lstrip("$@")
+        if obj is not None and obj.type in ("identifier", "type_identifier", "constant") and owner[:1].isupper() \
+                and self.path(obj) not in env and self.lang != "Go":
+            return NONE  # a constant of a class, as in ErrorKeys.Email
         k = self.name_kind(name, owner)
         if k:
             return Val({Taint(key.lstrip("$@"), k, -1)})

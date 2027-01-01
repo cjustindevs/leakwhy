@@ -1,0 +1,56 @@
+{
+ "TypeScript": {
+  "files": 9871,
+  "lines": 1516807,
+  "findings": 50,
+  "seconds": 55.8
+ },
+ "C#": {
+  "files": 7420,
+  "lines": 2453920,
+  "findings": 48,
+  "seconds": 93.4
+ },
+ "HTML": {
+  "files": 85,
+  "lines": 8321,
+  "findings": 0,
+  "seconds": 0.2
+ },
+ "JavaScript": {
+  "files": 2984,
+  "lines": 568114,
+  "findings": 31,
+  "seconds": 20.9
+ },
+ "Go": {
+  "files": 479,
+  "lines": 136937,
+  "findings": 21,
+  "seconds": 10.0
+ },
+ "Java": {
+  "files": 1549,
+  "lines": 319443,
+  "findings": 40,
+  "seconds": 9.7
+ },
+ "PHP": {
+  "files": 8255,
+  "lines": 861378,
+  "findings": 1,
+  "seconds": 27.4
+ },
+ "Ruby": {
+  "files": 3947,
+  "lines": 352732,
+  "findings": 43,
+  "seconds": 21.9
+ },
+ "Vue": {
+  "files": 1750,
+  "lines": 217099,
+  "findings": 1,
+  "seconds": 4.6
+ }
+}

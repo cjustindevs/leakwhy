@@ -16,13 +16,14 @@ def leaks(tmp_path, code, **files):
 @pytest.mark.parametrize("name,law", [
     ("student_no", "PI"), ("studentNo", "PI"), ("email", "PI"), ("birthDate", "SPI"),
     ("gwa", "SPI"), ("philhealth_no", "SPI"), ("password", "CRED"), ("pangalan", "PI"),
-    ("student_name", "PI")])
+    ("student_name", "PI"), ("guardian_email_address", "PI"), ("address_line_1", "PI")])
 def test_personal_names(name, law):
     assert classify(name).law == law
 
 
 @pytest.mark.parametrize("name", ["file_name", "ip_address", "email_sent", "is_email", "grade_count",
-                                  "password_field", "name", "upgrade", "page", "message", "address_list_url"])
+                                  "password_field", "name", "upgrade", "page", "message", "address_list_url", "email_id",
+                                  "passwordManager", "maxAgeMs", "learner_can_edit_password_setting"])
 def test_other_names(name):
     assert classify(name) is None
 
