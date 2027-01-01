@@ -4,6 +4,12 @@ Finds places where personal data leaves a program, and shows which commit added 
 
 <p align="center"><img src="docs/demo.png" alt="Terminal output of leakwhy scan: a leaked student number, the commit that added it, and the advice to remove it" width="820"></p>
 
+## About
+
+Apps often send more personal data than they should: an email in a log, or a student number in a web address. leakwhy reads the source code, follows that data to the place where it leaves the program, and uses the Git history to find the commit that added it. It then suggests a fix.
+
+It runs in the terminal and on your own computer. It is a personal side project.
+
 ## Install
 
 Needs Python 3.9 or newer and Git.
